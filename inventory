@@ -1,0 +1,7 @@
+[demo]
+98.83.153.124
+
+
+[all:vars]
+ansible_ssh_private_key_file=~/.ssh/test-key.pem
+ansible_user=ubuntu

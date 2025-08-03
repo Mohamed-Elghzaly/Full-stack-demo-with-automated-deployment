@@ -1,0 +1,60 @@
+---
+# tasks file for testDeploy
+- name: install nginx and node.JS and npm
+  apt:
+    name: '{{ item }}'
+    state: present
+    update_cache: yes
+  loop:
+    - nginx
+    - nodejs
+    - npm
+
+
+- name: Copy my application
+  copy:
+    src: ./appNodeJS/
+    dest: /home/ubuntu/myApp
+
+- name: Install app dependencies
+  command: npm install
+  args:
+    chdir: /home/ubuntu/myApp
+
+- name: Copy systemd service file
+  template:
+    src: myApp.service.j2
+    dest: /etc/systemd/system/myApp.service
+
+- name: Start app service
+  systemd:
+    name: myApp
+    enabled: true
+    state: started
+
+- name: Copy nginx config
+  template:
+    src: myapp.j2
+    dest: /etc/nginx/sites-available/myApp
+    
+- name: Enable nginx config
+  file:
+    src: /etc/nginx/sites-available/myApp
+    dest: /etc/nginx/sites-enabled/myApp
+    state: link
+    force: true
+
+- name: Delete nginx default from (sites-enabled)
+  file:
+    path: /etc/nginx/sites-enabled/default 
+    state: absent
+
+- name: Delete nginx default from (sites-available)
+  file:
+    path: /etc/nginx/sites-available/default 
+    state: absent
+
+- name: Restart nginx
+  service:
+    name: nginx
+    state: restarted
